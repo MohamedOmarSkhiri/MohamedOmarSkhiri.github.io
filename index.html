@@ -91,59 +91,48 @@ const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&q
 const print=html=>{const d=document.createElement('div');d.innerHTML=html;out.appendChild(d);term.scrollTop=term.scrollHeight};
 const link=c=>`<button class="cmdlink" data-c="${c}">${c}</button>`;
 
-// ================= DATA (from CV) =================
-const me={name:'Mohamed Omar Skhiri',role:'DevOps & Cloud Native Engineer',loc:'Tunis, Tunisia',mail:'skhiri.mohamedomar@gmail.com',li:'https://linkedin.com/in/mohamed-omar-skhiri',gh:'https://github.com/MohamedOmarSkhiri'};
-const jobs=[
- ['2026 – now','Major Tunisian bank','Observability Consultant',['Dynatrace Managed rollout for IT resilience','Application onboarding runbooks for core banking apps'],'Dynatrace APM Runbooks',1],
- ['Oct 2025 – now','Orange France','DevOps Consultant',['IaC on Azure with Terraform and Azure AD','Secrets management with HashiCorp Vault','IaC delivery via GitLab CI and Jenkins'],'Terraform Azure Vault GitLab-CI Jenkins',1],
- ['Jan – Jun 2026','Final-year project · French banking group, Tunisia','Cloud-Native Engineer',['WSO2 API Manager 4.6 migrated to HA K3s, air-gapped prod','GitOps with ArgoCD + 6-stage GitLab pipeline (Trivy scans)','ELK via Filebeat sidecars; CIS hardening of all clusters'],'K3s WSO2 ArgoCD GitLab-CI ELK Longhorn Traefik'],
- ['Feb – Aug 2025','Topnet Tunisia','DevOps Consultant',['Multi-env Kubernetes with Helm and HAProxy','WSO2 on Kubernetes + CI/CD for .car artifacts','Custom operator for automated app backups'],'Kubernetes Helm HAProxy Jenkins ArgoCD Harbor'],
- ['Apr – Dec 2024','French banking group, Tunisia','DevOps Consultant',['Air-gapped Kubernetes for Dev / staging / Prod','MetalLB load balancing, Grafana monitoring'],'Kubernetes MetalLB Grafana'],
- ['Jan – Nov 2024','French banking group, Tunisia','RPA Developer',['UiPath REFramework dispatcher/performer architecture','Robots for SWIFT MT103 validation and app testing'],'UiPath REFramework'],
- ['Jan 2023 – Dec 2024','Orange Tunisia','DevOps Consultant',['Full K8s ecosystem: Longhorn, MinIO, Velero, ELK, Prometheus/Grafana, CloudNativePG','Custom operators with Operator SDK for backups & monitoring'],'Kubernetes Helm Operator-SDK Longhorn Velero ELK Harbor'],
- ['Dec 2022 – Apr 2023','French banking group, Tunisia','DevOps Technical Consultant',['HLD/LLD deliverables, WSO2 API-M on Windows Server with NLB HA','ELK monitoring on Red Hat VMs'],'WSO2 ELK RHEL']];
+const me={name:'Mohamed Omar Skhiri',role:'Senior DevOps Consultant — Cloud Native Platform Engineering',loc:'Tunis, Tunisia',mail:'skhiri.mohamedomar@gmail.com',li:'https://linkedin.com/in/mohamed-omar-skhiri',gh:'https://github.com/MohamedOmarSkhiri'};
+// ================= DATA (from CV_Mohamed_Omar_Skhiri_EN.pdf — no client names) =================
 const skills={
- 'orchestration':['Kubernetes','K3s','Helm','Operator SDK','kube-vip','MetalLB'],
- 'gitops & ci/cd':['ArgoCD','GitLab CI','Jenkins','Trivy','Harbor','Nexus'],
- 'iac & cloud':['Terraform','Azure','HashiCorp Vault'],
- 'api management':['WSO2 API Manager','Traefik','Gateway API','HAProxy'],
- 'observability':['ELK Stack','Filebeat','Prometheus','Grafana','Dynatrace'],
- 'storage & data':['Longhorn','MinIO','Velero','CloudNativePG','PostgreSQL'],
- 'security':['CIS hardening','Pod Security Admission','NetworkPolicy','PKI / TLS'],
- 'automation':['UiPath','REFramework','Bash']};
+ 'containers & orchestration':['Kubernetes','Red Hat OpenShift','k3s','Docker','Helm','Operators','Harbor'],
+ 'ci/cd & gitops':['GitLab CI/CD','Argo CD','Jenkins','GitHub','SonarQube','Maven','JUnit','Backstage'],
+ 'iac & cloud':['Terraform','Vagrant','Microsoft Azure'],
+ 'observability & reliability':['Dynatrace','Prometheus','Grafana','ELK','HAProxy','Kube-vip','NLB','Nginx'],
+ 'storage, backup & data':['Longhorn','MinIO','Velero','CloudNativePG','PostgreSQL','Oracle','MySQL'],
+ 'security & policy':['Kyverno','K8s hardening','Secrets management','Air-gapped','RBAC'],
+ 'rpa':['UiPath Studio','UiPath Orchestrator','Appium','REST APIs'],
+ 'programming':['Java','Python','Bash'],
+ 'os':['Ubuntu','RHEL','CentOS','Windows Server']};
 // ===== Projects as Kubernetes namespaces =====
-// n: namespace name · st: status · per: period · who: client · role · sum: one-liner
+// n: namespace · st: status · per: period · who: sector (no client names) · role · sum: one-liner
 // ev: what was done (shown as "Events" in describe) · pods: [tool, what it was used for]
 const NS=[
- {n:'orange-france',st:'Active',per:'Oct 2025 – now',who:'Orange France',role:'DevOps Consultant',sum:'Azure infrastructure as code with Terraform and Vault',
-  ev:['Built Azure infrastructure as code with Terraform and Azure AD','Moved application and IaC secrets into HashiCorp Vault','Automated IaC delivery through GitLab CI and Jenkins pipelines'],
-  pods:[['terraform','Azure infrastructure as code'],['azure','Cloud platform'],['azure-ad','Identity and access'],['vault','Secrets for apps and IaC'],['gitlab-ci','IaC pipelines'],['jenkins','IaC pipelines']]},
- {n:'bank-observability',st:'Active',per:'2026 – now',who:'Major Tunisian bank',role:'Observability Consultant',sum:'Dynatrace Managed rollout for IT resilience',
-  ev:['Rolling out Dynatrace Managed for IT resilience','Writing application onboarding runbooks for core banking apps'],
-  pods:[['dynatrace','APM and full-stack monitoring'],['runbooks','Application onboarding procedures']]},
- {n:'wso2-cloud-native',st:'Completed',per:'Jan – Jun 2026',who:'French banking group, Tunisia (final-year project)',role:'Cloud-Native Engineer',sum:'WSO2 API Manager moved from VMs to air-gapped K3s with GitOps',
-  ev:['Migrated WSO2 API Manager 4.6 gateways from Windows VMs to HA K3s clusters','Ran everything air-gapped: no internet on the nodes, embedded registry mirror','GitOps with ArgoCD (self-heal) and a six-stage GitLab pipeline: lint, build, scan, update, sync, report','ELK observability through Filebeat sidecars and one Logstash pipeline','CIS hardening: secrets encryption, audit logs, Pod Security Admission, NetworkPolicies'],
-  pods:[['k3s','HA Kubernetes on RHEL 10'],['wso2-apim','API gateways (4.6)'],['argocd','GitOps sync with self-heal'],['gitlab-ci','Six-stage CI/CD pipeline'],['trivy','Container image scanning'],['elasticsearch','Log storage and search'],['logstash','Log routing by type'],['kibana','Log dashboards'],['filebeat','Sidecar log shipping'],['longhorn','Replicated storage'],['traefik','Ingress and Gateway API'],['kube-vip','Virtual IPs for HA'],['spegel','Embedded registry mirror']]},
- {n:'topnet',st:'Completed',per:'Feb – Aug 2025',who:'Topnet Tunisia',role:'DevOps Consultant',sum:'Multi-environment Kubernetes platform with WSO2',
-  ev:['Designed a multi-environment Kubernetes cluster with Helm packaging','HAProxy load balancing for traffic and high availability','Deployed WSO2 on Kubernetes and built CI/CD for .car artifacts','Wrote a Kubernetes operator for automated application backups','ELK for app logs, Prometheus and Grafana for infrastructure'],
-  pods:[['kubernetes','Multi-environment cluster'],['helm','Service packaging'],['haproxy','Load balancing and HA'],['wso2','API management'],['jenkins','CI/CD pipelines'],['argocd','GitOps deployments'],['harbor','Container registry'],['nexus','Artifact repository'],['backup-operator','Custom operator for backups'],['elk','Application logs'],['prometheus','Metrics'],['grafana','Dashboards and alerts']]},
- {n:'orange-tunisia',st:'Completed',per:'Jan 2023 – Dec 2024',who:'Orange Tunisia',role:'DevOps Consultant',sum:'Full cloud-native ecosystem across Dev, Preprod and Prod',
-  ev:['Deployed Kubernetes across Dev, Preprod and Prod with a full cloud-native stack','Deployed WSO2 on Kubernetes with Helm charts','Built custom operators with Operator SDK for backups and monitoring','Ran cluster operations: alerting, tuning and troubleshooting'],
-  pods:[['kubernetes','Dev, Preprod and Prod clusters'],['haproxy','Load balancing'],['helm','Packaging (incl. WSO2)'],['operator-sdk','Custom operators and CRDs'],['longhorn','Block storage'],['minio','Object storage'],['velero','Cluster backups'],['elk','Application logs'],['prometheus','Metrics'],['grafana','Dashboards'],['cloudnativepg','PostgreSQL on Kubernetes'],['harbor','Container registry']]},
- {n:'bank-airgap-k8s',st:'Completed',per:'Apr – Dec 2024',who:'French banking group, Tunisia',role:'DevOps Consultant',sum:'Offline Kubernetes cluster for Dev, staging and Prod',
-  ev:['Set up and maintained an air-gapped Kubernetes cluster for three environments','MetalLB load balancing for internal traffic and HA','Grafana monitoring for cluster metrics'],
-  pods:[['kubernetes','Air-gapped cluster'],['metallb','Load balancer'],['grafana','Cluster monitoring']]},
- {n:'bank-rpa',st:'Completed',per:'Jan – Nov 2024',who:'French banking group, Tunisia',role:'RPA Developer',sum:'UiPath robots for payments and app testing',
-  ev:['Designed a UiPath REFramework dispatcher/performer architecture','Robot that processes and validates SWIFT MT103 messages','Robot that runs functional tests of the mobile and web banking apps'],
-  pods:[['uipath','Robot development'],['reframework','Dispatcher/performer architecture'],['orchestrator','Robot scheduling and queues']]},
- {n:'bank-api-mgmt',st:'Completed',per:'Dec 2022 – Apr 2023',who:'French banking group, Tunisia',role:'DevOps Technical Consultant',sum:'WSO2 API Manager on VMs with high availability',
-  ev:['Wrote architecture deliverables (HLD / LLD)','Deployed WSO2 API Manager on Windows Server VMs','Configured NLB load balancing for high availability','Deployed ELK monitoring on Red Hat VMs'],
-  pods:[['wso2-apim','API management'],['windows-server','Gateway hosts'],['nlb','Load balancing and HA'],['elk','Monitoring'],['rhel','Linux hosts']]},
+ {n:'banking-observability',st:'Active',per:'Dec 2026 – now',who:'Banking sector, Tunisia',role:'Senior DevOps Consultant',sum:'Dynatrace observability across pre-prod and prod',
+  ev:['Implemented the Dynatrace observability platform across pre-production and production','Deployed and configured OneAgent and ActiveGate on servers and Kubernetes clusters','Authored architecture documentation and operating procedures'],
+  pods:[['dynatrace','Observability platform'],['oneagent','Monitoring agent on servers and clusters'],['activegate','Secure traffic routing for Dynatrace'],['kubernetes','Monitored clusters'],['linux','Monitored hosts']]},
+ {n:'banking-rpa',st:'Completed',per:'Apr 2025 – Sep 2026',who:'Banking sector, Tunisia',role:'RPA Consultant',sum:'UiPath robots for SWIFT transfers and app testing',
+  ev:['Led business analysis and wrote Process Definition Documents (flows, rules, exceptions)','Two robots for SWIFT MT103 transfers (foreign currency and dinar): entry, then validation','REST API integration for SWIFT data, status tracked in Oracle','Robots chained through Orchestrator queues','Two test robots for the mobile app (Android/iOS via Appium) and the web app','Upgraded UiPath Orchestrator in staging and production'],
+  pods:[['uipath-studio','Robot development'],['uipath-orchestrator','Queues, scheduling, upgrades'],['appium','Mobile app test automation'],['oracle','Processing status tracking'],['rest-api','SWIFT message data'],['amplitude','Core banking system'],['excel','Business data']]},
+ {n:'telecom-azure-iac',st:'Completed',per:'Mar – Jul 2025',who:'Telecommunications sector, France',role:'Senior DevOps Consultant',sum:'Azure landing zone as code with Terraform and Vault',
+  ev:['Wrote the DAT/HLD/LLD reference design for the cloud landing zone','Provisioned Azure networks, compute, storage and managed services with Terraform','Centralized authentication and RBAC with Azure Active Directory','HashiCorp Vault for secrets, removing hard-coded credentials','Automated Terraform through GitLab CI/CD, cutting manual work and drift'],
+  pods:[['terraform','Azure infrastructure as code'],['azure','Cloud platform'],['azure-ad','Authentication and RBAC'],['vault','Centralized secrets'],['gitlab-ci','Terraform pipelines']]},
+ {n:'telecom-openshift-wso2',st:'Completed',per:'Feb – Aug 2025',who:'Telecommunications sector, Tunisia',role:'Senior DevOps Consultant',sum:'Production WSO2 API platform on Red Hat OpenShift with GitOps',
+  ev:['Ran a production WSO2 API platform on OpenShift: config, quotas, Helm rollouts','Wrote DAT/HLD/LLD documentation for design and handover','HAProxy load balancing to remove single points of failure','Longhorn storage through reusable Helm charts','Argo CD GitOps pipeline for .CAR artifacts, replacing manual releases','Custom Kubernetes Operator for automated backups','ELK for logs, Prometheus/Grafana for metrics and alerts'],
+  pods:[['openshift','Production cluster'],['wso2','API platform'],['helm','Standardized charts'],['argocd','GitOps delivery'],['docker','Images'],['haproxy','Load balancing'],['longhorn','Persistent storage'],['backup-operator','Custom operator for backups'],['elk','Log aggregation'],['prometheus','Metrics'],['grafana','Dashboards and alerts'],['gitlab-ci','CI pipelines']]},
+ {n:'banking-airgap-k3s',st:'Completed',per:'Apr – Dec 2024',who:'Banking sector, Tunisia',role:'Senior DevOps Consultant',sum:'Air-gapped k3s cluster with external WSO2 gateways',
+  ev:['Built and ran an offline k3s cluster for staging and production in a regulated bank','Kube-vip load balancing with HA across control-plane nodes','Longhorn storage through standardized Helm charts','External WSO2 Universal Gateways, with Active Directory authentication','Exposed the WSO2 Developer Portal to third-party API consumers','Hardened the cluster and the gateways','Prometheus/Grafana and ELK for end-to-end visibility','Wrote DAT/HLD/LLD aligned with the security constraints'],
+  pods:[['k3s','Air-gapped cluster'],['kube-vip','HA load balancing'],['helm','Standardized charts'],['longhorn','Distributed storage'],['wso2-gateway','External API gateways'],['active-directory','User authentication'],['prometheus','Cluster metrics'],['grafana','Dashboards'],['elk','Application supervision']]},
+ {n:'telecom-k8s-platform',st:'Completed',per:'Jan 2023 – Dec 2024',who:'Telecommunications sector, Tunisia',role:'Senior DevOps Consultant',sum:'Complete Kubernetes platform across Dev, Pre-prod and Prod',
+  ev:['Delivered a full Kubernetes platform across three environments','Backup and disaster recovery with Longhorn, MinIO and Velero','ELK and Prometheus/Grafana for monitoring and alerting','PostgreSQL on Kubernetes with CloudNativePG, HA and automatic failover','HAProxy load balancing and Harbor as private registry','WSO2 and Longhorn packaged as reusable Helm charts'],
+  pods:[['kubernetes','Three-environment platform'],['helm','Industrialized charts'],['haproxy','Load balancing'],['longhorn','Storage'],['minio','Object storage'],['velero','Backup and DR'],['cloudnativepg','PostgreSQL with failover'],['elk','App monitoring'],['prometheus','Infra metrics'],['grafana','Dashboards'],['harbor','Private registry']]},
+ {n:'banking-wso2-vms',st:'Completed',per:'Dec 2022 – Apr 2023',who:'Banking sector, Tunisia',role:'Senior DevOps Consultant',sum:'WSO2 API Manager on Windows Server with high availability',
+  ev:['Deployed WSO2 API Manager across Windows Server VMs','NLB load balancing for a highly available gateway tier','Windows Active Directory as the WSO2 user store','Planned and ran WSO2 upgrades across dev, pre-prod and prod','ELK on RHEL VMs for log analysis','Wrote DAT/HLD/LLD documentation'],
+  pods:[['wso2-apim','API management'],['nlb','Gateway HA'],['active-directory','User store'],['docker','Containers'],['elasticsearch','Log analysis'],['windows-server','Gateway hosts'],['rhel','ELK hosts'],['oracle','Database']]},
  {n:'owl',st:'Active',per:'2026 – now',who:'Personal · open source',role:'Author',sum:'Web dashboard to monitor Kubernetes clusters, shipped as a Helm chart',url:'https://github.com/MohamedOmarSkhiri/owl',
-  ev:['Built a React web dashboard to watch Kubernetes and K3s clusters','Installs in-cluster from a versioned Helm chart','Released as open source for the community'],
+  ev:['Built a React web dashboard to watch Kubernetes and k3s clusters','Installs in-cluster from a versioned Helm chart','Released as open source for the community'],
   pods:[['react','Web UI'],['helm','In-cluster install and releases'],['kubernetes-api','Cluster data source']]},
  {n:'gateway-api-lab',st:'Active',per:'2026',who:'Personal homelab',role:'Author',sum:'Hands-on Kubernetes Gateway API with WSO2 APIM 4.7',
-  ev:['First Gateway and HTTPRoute on single-node K3s','Cross-namespace routing with ReferenceGrant','90/10 weighted canary releases','Request filters: URL rewrite, header changes, redirects','TLS listeners for the WSO2 control plane and gateways'],
+  ev:['First Gateway and HTTPRoute on single-node k3s','Cross-namespace routing with ReferenceGrant','90/10 weighted canary releases','Request filters: URL rewrite, header changes, redirects','TLS listeners for the WSO2 control plane and gateways'],
   pods:[['k3s','Single-node lab cluster'],['traefik','Gateway API implementation'],['gateway-api','Routes, canaries, TLS'],['wso2-apim','API Manager 4.7 Helm chart']]}
 ];
 const nsFind=q=>{q=(q||'').toLowerCase();return NS.find(x=>x.n===q)||(()=>{const m=NS.filter(x=>x.n.includes(q));return m.length===1?m[0]:null})()};
@@ -158,7 +147,7 @@ const K={
 <table class="t kt"><tr class="m"><td>NAME</td><td>STATUS</td><td>PERIOD</td><td>WHAT</td></tr>${NS.map(x=>`<tr><td>${link('kubectl describe ns '+x.n).replace('>kubectl describe ns ','>')}</td><td class="${x.st==='Active'?'g':'m'}">${x.st}</td><td class="m">${x.per}</td><td>${x.sum}</td></tr>`).join('')}</table>`,
  // kubectl describe ns <name>  → project details
  describe:x=>`<div class="card"><span class="m">Name:</span>         <span class="h">${x.n}</span>
-<span class="m">Labels:</span>       client=<span class="y">${x.who}</span>
+<span class="m">Labels:</span>       sector=<span class="y">${x.who}</span>
               role=<span class="y">${x.role}</span>
               period=<span class="y">${x.per}</span>
 <span class="m">Status:</span>       <span class="${x.st==='Active'?'g':'m'}">${x.st}</span>
@@ -183,7 +172,7 @@ ${x.ev.map(e=>`  <span class="g">Normal</span>  <span class="b">Delivered</span>
 <span class="m">Tip: click any underlined command, and press Tab to complete names.</span>`
 };
 
-const certs=[['Kubestronaut','CNCF'],['CKA','Certified Kubernetes Administrator'],['CKAD','Certified Kubernetes Application Developer'],['CKS','Certified Kubernetes Security Specialist'],['KCNA','Kubernetes and Cloud Native Associate'],['KCSA','Kubernetes and Cloud Native Security Associate'],['Terraform Associate','HashiCorp'],['CGOA','Certified GitOps Associate'],['CAPA','Certified Argo Project Associate'],['CNPA','Cloud Native Platform Engineering Associate'],['CBA','Certified Backstage Associate']];
+const certs=[['Kubestronaut','CNCF',2025],['CKA','Certified Kubernetes Administrator','2023 – 2026'],['CKAD','Certified Kubernetes Application Developer','2023 – 2026'],['CKS','Certified Kubernetes Security Specialist','2025 – 2027'],['KCNA','Kubernetes and Cloud Native Associate','2025 – 2027'],['KCSA','Kubernetes and Cloud Native Security Associate','2025 – 2027'],['KCA','Kyverno Certified Associate','2026 – 2028'],['CNPA','Cloud Native Platform Engineering Associate','2026 – 2028'],['CBA','Certified Backstage Associate','2026 – 2028'],['CGOA','Certified GitOps Associate','2026 – 2028'],['CAPA','Certified Argo CD Project Associate','2025 – 2027'],['Terraform Associate','HashiCorp (HCTA0-003)','2025 – 2027'],['Dynatrace Essentials','Dynatrace',''],['SFC','Scrum Fundamentals Certified',2025]];
 const files={'about.txt':'about','experience.log':'experience','skills.yaml':'skills','certs.yaml':'certs','contact.md':'contact','projects/':'projects'};
 
 // ================= COMMANDS =================
@@ -197,36 +186,42 @@ const C={
 ].map(r=>`<tr><td>${r[0].includes('&lt;')?link('ls')+' <span class="m">/ cat &lt;file&gt;</span>':link(r[0])}</td><td class="m">${r[1]}</td></tr>`).join('')}</table><span class="m">Tip: Tab completes, ↑/↓ browse history. Tap a command to run it.</span>`,
  whoami:()=>`<div class="who"><img src="me.jpg" alt="Photo of ${me.name}"><div><span class="g">${me.name}</span>\n${me.role} · ${me.loc}\n<span class="y">CNCF Kubestronaut</span></div></div>`,
  about:()=>`<span class="h"># about.txt</span>
-I'm a DevOps and Cloud Native engineer based in Tunisia, consultant at <span class="y">Inetum</span> since Oct 2022.
-I spent four years in a work-study program while finishing my computer engineering
-degree at <span class="y">ESPRIT</span> (2026) — so most of what I know I learned on real client platforms.
+Senior DevOps Consultant at <span class="y">Inetum</span> with 4 years designing, deploying and running
+<span class="mi">Kubernetes</span> and <span class="mi">Red Hat OpenShift</span> platforms in production for telecom and banking clients.
 
-Day to day: K3s clusters with <span class="mi">no internet access</span>, WSO2 API Manager shipped through
-<span class="mi">GitOps</span>, CIS hardening, and ELK / Grafana / Dynatrace so teams can see what's happening.
-Telecom operators in France and Tunisia, major banks — and I started out building UiPath robots,
-which is why I hate manual steps.
+CNCF <span class="y">Kubestronaut</span> with the full Kubernetes track (CKA, CKAD, CKS, KCNA, KCSA, KCA), plus
+Terraform, GitOps, Argo CD, Backstage, Platform Engineering and Dynatrace certifications.
 
-Next: ${link('experience')}  ${link('projects')}  ${link('contact')}`,
+What I deliver: CI/CD and GitOps, infrastructure as code on Azure, high availability,
+policy-as-code, air-gapped clusters and observability.
+
+<span class="m">Education</span>  Software Engineering Degree — ESPRIT (2022 – 2026, work-study)
+            Bachelor's in Computer Science — ISET Sousse (2019 – 2022)
+<span class="m">Languages</span>  Arabic · English · French (all fluent)
+
+Next: ${link('kubectl get ns')}  ${link('experience')}  ${link('contact')}`,
  neofetch:()=>`<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start"><img class="pic" src="me.jpg" alt="Photo of Mohamed Omar Skhiri"><div><span class="r">root</span>@<span class="g">skhiri</span>
 <span class="m">────────────────────────</span>
-<span class="mi">OS</span>        Cloud Native / RHEL 10
+<span class="mi">OS</span>        Linux (RHEL, Ubuntu) · Windows Server
 <span class="mi">Host</span>      Inetum · consultant since 2022
-<span class="mi">Kernel</span>    Kubernetes + K3s
-<span class="mi">Uptime</span>    4+ years in production
+<span class="mi">Kernel</span>    Kubernetes · OpenShift · k3s
+<span class="mi">Uptime</span>    4 years in production
 <span class="mi">Shell</span>     bash, kubectl, helm, terraform
 <span class="mi">GitOps</span>    ArgoCD + GitLab CI
-<span class="mi">Monitor</span>   ELK · Grafana · Dynatrace
-<span class="mi">Certs</span>     11 (Kubestronaut)
+<span class="mi">Cloud</span>     Microsoft Azure · Terraform
+<span class="mi">Monitor</span>   Dynatrace · ELK · Grafana
+<span class="mi">Certs</span>     ${certs.length} (Kubestronaut)
 <span class="mi">Location</span>  ${me.loc}
 <span class="mi">Langs</span>     Arabic · French · English
 ${['#ff8f8f','#ffd88a','#5fe39a','#8ec9ff','#cdb4ff','#b8f5d0'].map(c=>`<span style="background:${c}">   </span>`).join('')}</div></div>`,
  skills:()=>`<span class="h"># skills.yaml</span>\n`+Object.entries(skills).map(([k,v])=>`<span class="b">${k}:</span>\n  ${v.map(x=>`<span class="tag">${x}</span>`).join('')}`).join('\n'),
- experience:()=>`<span class="h"># experience.log</span>  <span class="m">— Inetum consultant, newest first</span>\n`+jobs.map(j=>`<div class="card"><span class="y">[${j[0]}]</span> ${j[5]?'<span class="g">● running</span>':'<span class="m">✓ completed</span>'}
-<span class="h">${j[1]}</span> <span class="m">— ${j[2]}</span>
-${j[3].map(x=>`  <span class="mi">›</span> ${x}`).join('\n')}
-${j[4].split(' ').map(x=>`<span class="tag">${x.replace('-',' ')}</span>`).join('')}</div>`).join(''),
+ experience:()=>`<span class="h"># experience.log</span>  <span class="m">— Inetum, newest first · client names confidential</span>\n`+NS.filter(x=>!x.url&&!x.who.startsWith('Personal')).map(x=>`<div class="card"><span class="y">[${x.per}]</span> ${x.st==='Active'?'<span class="g">● running</span>':'<span class="m">✓ completed</span>'}
+<span class="h">${x.role}</span> <span class="m">— ${x.who}</span>
+${x.ev.map(e=>`  <span class="mi">›</span> ${e}`).join('\n')}
+${x.pods.map(p=>`<span class="tag">${p[0]}</span>`).join('')}
+<span class="m">more →</span> ${link('kubectl describe ns '+x.n)}</div>`).join(''),
  projects:()=>C.kubectl('get ns'),
- certs:()=>`<span class="h"># certs.yaml</span>\n`+certs.map((c,i)=>`${i?'<span class="g">✔</span>':'<span class="y">★</span>'} <span class="${i?'mi':'y'}">${c[0].padEnd(20)}</span><span class="m">${c[1]}</span>`).join('\n'),
+ certs:()=>`<span class="h"># certs.yaml</span>\n`+certs.map((c,i)=>`${i?'<span class="g">✔</span>':'<span class="y">★</span>'} <span class="${i?'mi':'y'}">${c[0].padEnd(22)}</span>${c[1].padEnd(48)}<span class="m">${c[2]}</span>`).join('\n'),
  contact:()=>`<span class="h"># contact.md</span>
 <span class="mi">email</span>     ${me.mail}  <button class="cmdlink" id="cp">[copy]</button>
 <span class="mi">linkedin</span>  <a href="${me.li}" target="_blank" rel="noopener">${me.li.replace('https://','')}</a>
@@ -267,7 +262,7 @@ const alias={home:'banner','~':'banner','?':'help',stack:'skills',exp:'experienc
 
 function banner(){return `<div class="hello"><img src="me.jpg" alt="Photo of ${me.name}"><div>
 <h1>${me.name}</h1><span class="g">${me.role}</span> · <span class="y">CNCF Kubestronaut</span>
-<span class="m">${me.loc} · Kubernetes, GitOps, API management and observability.</span>
+<span class="m">${me.loc} · Kubernetes, OpenShift, GitOps, IaC and observability.</span>
 <div class="go">${[['projects','kubectl get ns'],['about','about'],['experience','experience'],['skills','skills'],['certs','certs'],['contact','contact']].map(c=>`<button type="button" data-go="${c[1]}">${c[0]}</button>`).join('')}</div></div></div>
 <div class="card">${K.guide()}</div>`}
 
