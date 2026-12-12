@@ -26,7 +26,7 @@ a{color:var(--blu)}
 .bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--bar);border-bottom:1px solid var(--line);font-size:13px;color:var(--mute)}
 .bar i{width:12px;height:12px;border-radius:50%;flex:none}
 .bar i:nth-child(1){background:#ff5f57}.bar i:nth-child(2){background:#febc2e}.bar i:nth-child(3){background:#28c840}
-.bar span{margin:0 auto;padding-right:52px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar span{margin:0 auto;padding-right:82px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #term{flex:1;overflow-y:auto;padding:16px clamp(12px,2vw,24px) 24px;cursor:text;scrollbar-color:var(--line) transparent}
 #out>div{white-space:pre-wrap;word-break:break-word}
 .row{display:flex;flex-wrap:wrap;align-items:baseline}
@@ -40,11 +40,14 @@ a{color:var(--blu)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
 .chips button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--win);color:var(--ink);font:500 13px "JetBrains Mono",monospace;cursor:pointer}
 .chips button:hover{border-color:var(--mint);color:var(--mint)}
+.av{width:22px;height:22px;border-radius:50%;object-fit:cover;flex:none;border:1px solid var(--line)}
+.pic{width:clamp(120px,22vw,190px);aspect-ratio:1;border-radius:14px;object-fit:cover;border:2px solid var(--mint)}
+.who{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.who img{width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid var(--mint)}
 table.t{border-collapse:collapse;margin:4px 0}table.t td{padding:0 2.5ch 0 0;vertical-align:top}
 </style>
 <div class="stage">
   <div class="win">
-    <div class="bar"><i></i><i></i><i></i><span>mohamed@k3s-portfolio: ~ — bash</span></div>
+    <div class="bar"><i></i><i></i><i></i><img class="av" src="me.jpg" alt=""><span>mohamed@k3s-portfolio: ~ — bash</span></div>
     <div id="term" role="log" aria-live="polite">
       <div id="out"></div>
       <div class="row" id="line"><span class="p" id="ps"></span><input id="cmd" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type a command, then press Enter"></div>
@@ -101,7 +104,7 @@ const C={
  ['certs','certifications'],['contact','how to reach me'],['kubectl get pods','see what\'s running'],
  ['ls / cat &lt;file&gt;','browse the home folder'],['history','commands you ran'],['clear','clear the screen (Ctrl+L)']
 ].map(r=>`<tr><td>${r[0].includes('&lt;')?link('ls')+' <span class="m">/ cat &lt;file&gt;</span>':link(r[0])}</td><td class="m">${r[1]}</td></tr>`).join('')}</table><span class="m">Tip: Tab completes, ↑/↓ browse history. Tap a command to run it.</span>`,
- whoami:()=>`<span class="g">${me.name}</span> — ${me.role}, ${me.loc}. CNCF Kubestronaut.`,
+ whoami:()=>`<div class="who"><img src="me.jpg" alt="Photo of ${me.name}"><div><span class="g">${me.name}</span>\n${me.role} · ${me.loc}\n<span class="y">CNCF Kubestronaut</span></div></div>`,
  about:()=>`<span class="h"># about.txt</span>
 I'm a DevOps and Cloud Native engineer based in Tunisia, consultant at <span class="y">Inetum</span> since Oct 2022.
 I spent four years in a work-study program while finishing my computer engineering
@@ -113,12 +116,7 @@ Telecom operators in France and Tunisia, major banks — and I started out build
 which is why I hate manual steps.
 
 Next: ${link('experience')}  ${link('projects')}  ${link('contact')}`,
- neofetch:()=>`<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start"><div class="ascii">    ⎈ ⎈ ⎈ ⎈ ⎈
-  ⎈  ┌─────┐  ⎈
- ⎈   │ M O │   ⎈
- ⎈   │ S K │   ⎈
-  ⎈  └─────┘  ⎈
-    ⎈ ⎈ ⎈ ⎈ ⎈</div><div><span class="g">mohamed</span>@<span class="g">k3s</span>
+ neofetch:()=>`<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start"><img class="pic" src="me.jpg" alt="Photo of Mohamed Omar Skhiri"><div><span class="g">mohamed</span>@<span class="g">k3s</span>
 <span class="m">────────────────────────</span>
 <span class="mi">OS</span>        Cloud Native / RHEL 10
 <span class="mi">Host</span>      Inetum · consultant since 2022
