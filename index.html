@@ -29,6 +29,7 @@ a{color:var(--blu)}
 .side button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:none;color:var(--ink);font:500 14px "JetBrains Mono",monospace;text-align:left;cursor:pointer}
 .side button::before{content:"›";color:var(--mute)}
 .side button:hover{background:var(--bar)}
+.side button[data-nav=cv]{color:var(--yel)}.side button[data-nav=cv]::before{content:"⬇";color:var(--yel)}
 .side button.on{background:var(--mint);color:#0b0e0d;font-weight:700}.side button.on::before{color:#0b0e0d}
 .side small{margin-top:auto;padding:12px 10px 0;color:var(--mute);font-size:12px;line-height:1.5}
 @media(max-width:900px){.side{display:none}}
@@ -181,7 +182,7 @@ const C={
 <table class="t">${[
  ['whoami','who am I, in one line'],['about','short bio'],['neofetch','system info, portfolio style'],
  ['skills','my tech stack'],['experience','career timeline'],
- ['certs','certifications'],['contact','how to reach me'],['kubectl get ns','my projects as namespaces'],['kubectl','how to explore projects with kubectl'],
+ ['certs','certifications'],['contact','how to reach me'],['cv','download my CV (PDF)'],['kubectl get ns','my projects as namespaces'],['kubectl','how to explore projects with kubectl'],
  ['ls / cat &lt;file&gt;','browse the home folder'],['history','commands you ran'],['clear','clear the screen (Ctrl+L)']
 ].map(r=>`<tr><td>${r[0].includes('&lt;')?link('ls')+' <span class="m">/ cat &lt;file&gt;</span>':link(r[0])}</td><td class="m">${r[1]}</td></tr>`).join('')}</table><span class="m">Tip: Tab completes, ↑/↓ browse history. Tap a command to run it.</span>`,
  whoami:()=>`<div class="who"><img src="me.jpg" alt="Photo of ${me.name}"><div><span class="g">${me.name}</span>\n${me.role} · ${me.loc}\n<span class="y">CNCF Kubestronaut</span></div></div>`,
@@ -226,6 +227,7 @@ ${x.pods.map(p=>`<span class="tag">${p[0]}</span>`).join('')}
 <span class="mi">email</span>     ${me.mail}  <button class="cmdlink" id="cp">[copy]</button>
 <span class="mi">linkedin</span>  <a href="${me.li}" target="_blank" rel="noopener">${me.li.replace('https://','')}</a>
 <span class="mi">github</span>    <a href="${me.gh}" target="_blank" rel="noopener">${me.gh.replace('https://','')}</a>
+<span class="mi">cv</span>        ${link('cv')} <span class="m">(PDF)</span>
 <span class="mi">location</span>  ${me.loc} · open to remote
 <span class="g">Open to DevOps, platform engineering and Kubernetes roles.</span>`,
  ls:a=>{if(a&&a.startsWith('proj'))return C.projects();return Object.keys(files).map(f=>f.endsWith('/')?`<span class="b">${link(f)}</span>`:link('cat '+f).replace('>cat ','>')).join('   ')},
@@ -251,6 +253,18 @@ worker-2        <span class="g">Ready</span>    &lt;none&gt;                 v1.
     const q=isNs?name:res;if(!q)return `<span class="m">Which one?</span> `+NS.map(x=>link('kubectl describe ns '+x.n).replace('>kubectl describe ns ','>')).join('  ');
     const x=nsFind(q);return x?K.describe(x):nsNotFound(q)}
   return K.guide()},
+ cv:()=>{
+  const f='Mohamed_Omar_Skhiri_CV.pdf';
+  setTimeout(()=>{try{const a=document.createElement('a');a.href=f;a.download=f;document.body.appendChild(a);a.click();a.remove()}catch(e){}},400);
+  return `<span class="m">$ wget https://mohamedomarskhiri.github.io/${f}</span>
+Resolving mohamedomarskhiri.github.io… <span class="g">connected</span>.
+HTTP request sent, awaiting response… <span class="g">200 OK</span>
+Length: 1.7M [application/pdf]
+Saving to: ‘<span class="y">${f}</span>’
+
+${f}  <span class="g">100%[===================>]</span>  1.7M
+
+<span class="g">✔ Download started.</span> Didn't start? <a href="${f}" download>Download the CV (PDF)</a> · <a href="${f}" target="_blank" rel="noopener">open it in a new tab</a>`},
  history:()=>hist.map((h,i)=>`  ${String(i+1).padStart(3)}  ${esc(h)}`).join('\n')||'<span class="m">(empty)</span>',
  date:()=>new Date().toString(),
  echo:a=>esc(a||''),
@@ -258,12 +272,12 @@ worker-2        <span class="g">Ready</span>    &lt;none&gt;                 v1.
  exit:()=>`<span class="m">There's no escape from a good platform. Try ${link('contact')}.</span>`,
  banner:()=>banner()
 };
-const alias={home:'banner','~':'banner','?':'help',stack:'skills',exp:'experience',work:'experience',cv:'experience',certifications:'certs',email:'contact',k:'kubectl',fetch:'neofetch',ll:'ls','ls -la':'ls'};
+const alias={home:'banner','~':'banner','?':'help',stack:'skills',exp:'experience',work:'experience',resume:'cv',download:'cv',wget:'cv',curl:'cv','download cv':'cv','wget cv':'cv',certifications:'certs',email:'contact',k:'kubectl',fetch:'neofetch',ll:'ls','ls -la':'ls'};
 
 function banner(){return `<div class="hello"><img src="me.jpg" alt="Photo of ${me.name}"><div>
 <h1>${me.name}</h1><span class="g">${me.role}</span> · <span class="y">CNCF Kubestronaut</span>
 <span class="m">${me.loc} · Kubernetes, OpenShift, GitOps, IaC and observability.</span>
-<div class="go">${[['projects','kubectl get ns'],['about','about'],['experience','experience'],['skills','skills'],['certs','certs'],['contact','contact']].map(c=>`<button type="button" data-go="${c[1]}">${c[0]}</button>`).join('')}</div></div></div>
+<div class="go">${[['projects','kubectl get ns'],['about','about'],['experience','experience'],['skills','skills'],['certs','certs'],['contact','contact'],['⬇ download cv','cv']].map(c=>`<button type="button" data-go="${c[1]}">${c[0]}</button>`).join('')}</div></div></div>
 <div class="card">${K.guide()}</div>`}
 
 // ================= ENGINE =================
@@ -298,7 +312,7 @@ term.addEventListener('click',e=>{
   if(b){run(b.dataset.c);cmd.focus({preventScroll:true});return}
   if(!window.getSelection().toString()&&!e.target.closest('a,button'))cmd.focus({preventScroll:true});
 });
-const NAV=[['home','home'],['about','about'],['experience','experience'],['projects','kubectl get ns'],['skills','skills'],['certs','certs'],['contact','contact'],['kubectl guide','kubectl'],['neofetch','neofetch'],['help','help']];
+const NAV=[['home','home'],['about','about'],['experience','experience'],['projects','kubectl get ns'],['skills','skills'],['certs','certs'],['contact','contact'],['download cv','cv'],['kubectl guide','kubectl'],['neofetch','neofetch'],['help','help']];
 // go(): open a section like a page — clear the screen, run the command, mark it active
 function go(c){out.innerHTML='';run(c);
   document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===c));
