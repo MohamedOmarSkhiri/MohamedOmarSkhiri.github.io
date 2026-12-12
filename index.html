@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mohamed Omar Skhiri — DevOps and Cloud Native Engineer</title>
+<meta name="claude:search" content="A personal portfolio for a DevOps and Cloud Native engineer, presented as an interactive Linux terminal. Visitors type commands such as help, about, experience, projects, certs or kubectl get pods, or tap command buttons, to read the CV. Dark terminal window with a mint prompt, monospace type, history and tab completion. Also: terminal portfolio, CLI resume, shell-style personal site.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0e0d;--win:#111614;--bar:#1a201e;--ink:#d7e0dc;--mute:#7d8a85;--mint:#b8f5d0;--grn:#5fe39a;--blu:#8ec9ff;--yel:#ffd88a;--red:#ff8f8f;--vio:#cdb4ff;--line:#26302c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,#16302a 0%,transparent 60%),var(--bg);color:var(--ink);font:15px/1.6 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;overflow:hidden}
+a{color:var(--blu)}
+:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.stage{height:100%;display:flex;flex-direction:column;padding:clamp(8px,2.5vw,32px);gap:12px;max-width:1240px;margin:0 auto}
+.win{flex:1;display:flex;flex-direction:column;background:var(--win);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 30px 80px -30px #000}
+.bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--bar);border-bottom:1px solid var(--line);font-size:13px;color:var(--mute)}
+.bar i{width:12px;height:12px;border-radius:50%;flex:none}
+.bar i:nth-child(1){background:#ff5f57}.bar i:nth-child(2){background:#febc2e}.bar i:nth-child(3){background:#28c840}
+.bar span{margin:0 auto;padding-right:52px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#term{flex:1;overflow-y:auto;padding:16px clamp(12px,2vw,24px) 24px;cursor:text;scrollbar-color:var(--line) transparent}
+#out>div{white-space:pre-wrap;word-break:break-word}
+.row{display:flex;flex-wrap:wrap;align-items:baseline}
+.p{color:var(--grn);font-weight:600}.p b{color:var(--blu);font-weight:600}
+#cmd{flex:1;min-width:120px;background:none;border:0;outline:0;color:var(--ink);font:inherit;font-size:16px;padding:0 0 0 .6ch;caret-color:var(--mint)}
+.m{color:var(--mute)}.g{color:var(--grn)}.b{color:var(--blu)}.y{color:var(--yel)}.r{color:var(--red)}.v{color:var(--vio)}.mi{color:var(--mint)}.h{color:var(--mint);font-weight:800}
+.ascii{color:var(--mint);font-weight:800;line-height:1.15;font-size:clamp(6px,1.35vw,14px);white-space:pre;overflow:hidden}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:8px 0;max-width:900px}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 7px;margin:2px 4px 2px 0;font-size:13px;color:var(--mint)}
+.cmdlink{background:none;border:0;padding:0;font:inherit;color:var(--yel);cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chips button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--win);color:var(--ink);font:500 13px "JetBrains Mono",monospace;cursor:pointer}
+.chips button:hover{border-color:var(--mint);color:var(--mint)}
+table.t{border-collapse:collapse;margin:4px 0}table.t td{padding:0 2.5ch 0 0;vertical-align:top}
+</style>
+<div class="stage">
+  <div class="win">
+    <div class="bar"><i></i><i></i><i></i><span>mohamed@k3s-portfolio: ~ — bash</span></div>
+    <div id="term" role="log" aria-live="polite">
+      <div id="out"></div>
+      <div class="row" id="line"><span class="p" id="ps"></span><input id="cmd" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type a command, then press Enter"></div>
+    </div>
+  </div>
+  <div class="chips" id="chips" aria-label="Quick commands"></div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const out=$('out'),cmd=$('cmd'),term=$('term');
+let cwd='~';
+const ps=()=>`<span class="p">mohamed@k3s<span class="m">:</span><b>${cwd}</b><span class="m">$</span></span>`;
+const setPs=()=>{$('ps').innerHTML=ps()};
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const print=html=>{const d=document.createElement('div');d.innerHTML=html;out.appendChild(d);term.scrollTop=term.scrollHeight};
+const link=c=>`<button class="cmdlink" data-c="${c}">${c}</button>`;
+
+// ================= DATA (from CV) =================
+const me={name:'Mohamed Omar Skhiri',role:'DevOps & Cloud Native Engineer',loc:'Tunis, Tunisia',mail:'skhiri.mohamedomar@gmail.com',li:'https://linkedin.com/in/mohamed-omar-skhiri',gh:'https://github.com/MohamedOmarSkhiri'};
+const jobs=[
+ ['2026 – now','Major Tunisian bank','Observability Consultant',['Dynatrace Managed rollout for IT resilience','Application onboarding runbooks for core banking apps'],'Dynatrace APM Runbooks',1],
+ ['Oct 2025 – now','Orange France','DevOps Consultant',['IaC on Azure with Terraform and Azure AD','Secrets management with HashiCorp Vault','IaC delivery via GitLab CI and Jenkins'],'Terraform Azure Vault GitLab-CI Jenkins',1],
+ ['Jan – Jun 2026','Final-year project · French banking group, Tunisia','Cloud-Native Engineer',['WSO2 API Manager 4.6 migrated to HA K3s, air-gapped prod','GitOps with ArgoCD + 6-stage GitLab pipeline (Trivy scans)','ELK via Filebeat sidecars; CIS hardening of all clusters'],'K3s WSO2 ArgoCD GitLab-CI ELK Longhorn Traefik'],
+ ['Feb – Aug 2025','Topnet Tunisia','DevOps Consultant',['Multi-env Kubernetes with Helm and HAProxy','WSO2 on Kubernetes + CI/CD for .car artifacts','Custom operator for automated app backups'],'Kubernetes Helm HAProxy Jenkins ArgoCD Harbor'],
+ ['Apr – Dec 2024','French banking group, Tunisia','DevOps Consultant',['Air-gapped Kubernetes for Dev / staging / Prod','MetalLB load balancing, Grafana monitoring'],'Kubernetes MetalLB Grafana'],
+ ['Jan – Nov 2024','French banking group, Tunisia','RPA Developer',['UiPath REFramework dispatcher/performer architecture','Robots for SWIFT MT103 validation and app testing'],'UiPath REFramework'],
+ ['Jan 2023 – Dec 2024','Orange Tunisia','DevOps Consultant',['Full K8s ecosystem: Longhorn, MinIO, Velero, ELK, Prometheus/Grafana, CloudNativePG','Custom operators with Operator SDK for backups & monitoring'],'Kubernetes Helm Operator-SDK Longhorn Velero ELK Harbor'],
+ ['Dec 2022 – Apr 2023','French banking group, Tunisia','DevOps Technical Consultant',['HLD/LLD deliverables, WSO2 API-M on Windows Server with NLB HA','ELK monitoring on Red Hat VMs'],'WSO2 ELK RHEL']];
+const skills={
+ 'orchestration':['Kubernetes','K3s','Helm','Operator SDK','kube-vip','MetalLB'],
+ 'gitops & ci/cd':['ArgoCD','GitLab CI','Jenkins','Trivy','Harbor','Nexus'],
+ 'iac & cloud':['Terraform','Azure','HashiCorp Vault'],
+ 'api management':['WSO2 API Manager','Traefik','Gateway API','HAProxy'],
+ 'observability':['ELK Stack','Filebeat','Prometheus','Grafana','Dynatrace'],
+ 'storage & data':['Longhorn','MinIO','Velero','CloudNativePG','PostgreSQL'],
+ 'security':['CIS hardening','Pod Security Admission','NetworkPolicy','PKI / TLS'],
+ 'automation':['UiPath','REFramework','Bash']};
+const projects=[
+ ['owl','Owl','Open-source React dashboard to monitor Kubernetes/K3s clusters, installed in-cluster from a versioned Helm chart.','React Helm Kubernetes','https://github.com/MohamedOmarSkhiri/owl'],
+ ['wso2-cloud-native','Cloud-native WSO2 API Manager','Moved a bank\'s API gateways from Windows VMs to HA K3s with no internet access — ArgoCD self-heal, Trivy-scanned images, ELK, defense in depth.','K3s WSO2 ArgoCD ELK'],
+ ['gateway-api-lab','Gateway API homelab','Kubernetes Gateway API with WSO2 APIM 4.7: cross-namespace routes, 90/10 canaries, rewrites, TLS listeners.','K3s Traefik Gateway-API'],
+ ['cis-hardening','CIS Kubernetes hardening kit','Secrets encryption, audit policy, Pod Security Admission and NetworkPolicies across four production clusters.','Security K3s CIS']];
+const certs=[['Kubestronaut','CNCF'],['CKA','Certified Kubernetes Administrator'],['CKAD','Certified Kubernetes Application Developer'],['CKS','Certified Kubernetes Security Specialist'],['KCNA','Kubernetes and Cloud Native Associate'],['KCSA','Kubernetes and Cloud Native Security Associate'],['Terraform Associate','HashiCorp'],['CGOA','Certified GitOps Associate'],['CAPA','Certified Argo Project Associate'],['CNPA','Cloud Native Platform Engineering Associate'],['CBA','Certified Backstage Associate']];
+const files={'about.txt':'about','experience.log':'experience','skills.yaml':'skills','certs.yaml':'certs','contact.md':'contact','projects/':'projects'};
+
+// ================= COMMANDS =================
+const C={
+ help:()=>`<span class="h">Available commands</span>
+<table class="t">${[
+ ['whoami','who am I, in one line'],['about','short bio'],['neofetch','system info, portfolio style'],
+ ['skills','my tech stack'],['experience','career timeline'],['projects','things I built'],
+ ['certs','certifications'],['contact','how to reach me'],['kubectl get pods','see what\'s running'],
+ ['ls / cat &lt;file&gt;','browse the home folder'],['history','commands you ran'],['clear','clear the screen (Ctrl+L)']
+].map(r=>`<tr><td>${r[0].includes('&lt;')?link('ls')+' <span class="m">/ cat &lt;file&gt;</span>':link(r[0])}</td><td class="m">${r[1]}</td></tr>`).join('')}</table><span class="m">Tip: Tab completes, ↑/↓ browse history. Tap a command to run it.</span>`,
+ whoami:()=>`<span class="g">${me.name}</span> — ${me.role}, ${me.loc}. CNCF Kubestronaut.`,
+ about:()=>`<span class="h"># about.txt</span>
+I'm a DevOps and Cloud Native engineer based in Tunisia, consultant at <span class="y">Inetum</span> since Oct 2022.
+I spent four years in a work-study program while finishing my computer engineering
+degree at <span class="y">ESPRIT</span> (2026) — so most of what I know I learned on real client platforms.
+
+Day to day: K3s clusters with <span class="mi">no internet access</span>, WSO2 API Manager shipped through
+<span class="mi">GitOps</span>, CIS hardening, and ELK / Grafana / Dynatrace so teams can see what's happening.
+Telecom operators in France and Tunisia, major banks — and I started out building UiPath robots,
+which is why I hate manual steps.
+
+Next: ${link('experience')}  ${link('projects')}  ${link('contact')}`,
+ neofetch:()=>`<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start"><div class="ascii">    ⎈ ⎈ ⎈ ⎈ ⎈
+  ⎈  ┌─────┐  ⎈
+ ⎈   │ M O │   ⎈
+ ⎈   │ S K │   ⎈
+  ⎈  └─────┘  ⎈
+    ⎈ ⎈ ⎈ ⎈ ⎈</div><div><span class="g">mohamed</span>@<span class="g">k3s</span>
+<span class="m">────────────────────────</span>
+<span class="mi">OS</span>        Cloud Native / RHEL 10
+<span class="mi">Host</span>      Inetum · consultant since 2022
+<span class="mi">Kernel</span>    Kubernetes + K3s
+<span class="mi">Uptime</span>    4+ years in production
+<span class="mi">Shell</span>     bash, kubectl, helm, terraform
+<span class="mi">GitOps</span>    ArgoCD + GitLab CI
+<span class="mi">Monitor</span>   ELK · Grafana · Dynatrace
+<span class="mi">Certs</span>     11 (Kubestronaut)
+<span class="mi">Location</span>  ${me.loc}
+<span class="mi">Langs</span>     Arabic · French · English
+${['#ff8f8f','#ffd88a','#5fe39a','#8ec9ff','#cdb4ff','#b8f5d0'].map(c=>`<span style="background:${c}">   </span>`).join('')}</div></div>`,
+ skills:()=>`<span class="h"># skills.yaml</span>\n`+Object.entries(skills).map(([k,v])=>`<span class="b">${k}:</span>\n  ${v.map(x=>`<span class="tag">${x}</span>`).join('')}`).join('\n'),
+ experience:()=>`<span class="h"># experience.log</span>  <span class="m">— Inetum consultant, newest first</span>\n`+jobs.map(j=>`<div class="card"><span class="y">[${j[0]}]</span> ${j[5]?'<span class="g">● running</span>':'<span class="m">✓ completed</span>'}
+<span class="h">${j[1]}</span> <span class="m">— ${j[2]}</span>
+${j[3].map(x=>`  <span class="mi">›</span> ${x}`).join('\n')}
+${j[4].split(' ').map(x=>`<span class="tag">${x.replace('-',' ')}</span>`).join('')}</div>`).join(''),
+ projects:a=>{
+  const p=a&&projects.find(x=>x[0]===a);
+  if(p)return `<div class="card"><span class="h">${p[1]}</span>\n${p[2]}\n${p[3].split(' ').map(x=>`<span class="tag">${x.replace('-',' ')}</span>`).join('')}${p[4]?`\n<a href="${p[4]}" target="_blank" rel="noopener">${p[4]}</a>`:''}</div>`;
+  return `<span class="h">~/projects/</span>\n`+projects.map(p=>`<span class="b">drwxr-xr-x</span>  ${link('projects '+p[0])}  <span class="m">${p[1]}</span>`).join('\n')+`\n<span class="m">Run "projects &lt;name&gt;" for details.</span>`},
+ certs:()=>`<span class="h"># certs.yaml</span>\n`+certs.map((c,i)=>`${i?'<span class="g">✔</span>':'<span class="y">★</span>'} <span class="${i?'mi':'y'}">${c[0].padEnd(20)}</span><span class="m">${c[1]}</span>`).join('\n'),
+ contact:()=>`<span class="h"># contact.md</span>
+<span class="mi">email</span>     ${me.mail}  <button class="cmdlink" id="cp">[copy]</button>
+<span class="mi">linkedin</span>  <a href="${me.li}" target="_blank" rel="noopener">${me.li.replace('https://','')}</a>
+<span class="mi">github</span>    <a href="${me.gh}" target="_blank" rel="noopener">${me.gh.replace('https://','')}</a>
+<span class="mi">location</span>  ${me.loc} · open to remote
+<span class="g">Open to DevOps, platform engineering and Kubernetes roles.</span>`,
+ ls:a=>{if(a&&a.startsWith('proj'))return C.projects();return Object.keys(files).map(f=>f.endsWith('/')?`<span class="b">${link(f)}</span>`:link('cat '+f).replace('>cat ','>')).join('   ')},
+ cat:a=>{if(!a)return '<span class="r">cat: missing file operand</span>';const k=files[a];return k&&k!=='projects'?C[k]():`<span class="r">cat: ${esc(a)}: ${k?'Is a directory':'No such file or directory'}</span>`},
+ cd:a=>{if(!a||a==='~'||a==='..'){cwd='~';}else if(a.replace('/','')==='projects'){cwd='~/projects';return C.projects()}else return `<span class="r">bash: cd: ${esc(a)}: No such file or directory</span>`;return ''},
+ pwd:()=>cwd==='~'?'/home/mohamed':'/home/mohamed/projects',
+ kubectl:a=>{
+  if(/get\s+(no|node|nodes)/.test(a||''))return `<span class="m">NAME            STATUS   ROLES                  VERSION</span>
+control-plane   <span class="g">Ready</span>    control-plane,master   v1.35.1+k3s1
+worker-1        <span class="g">Ready</span>    &lt;none&gt;                 v1.35.1+k3s1
+worker-2        <span class="g">Ready</span>    &lt;none&gt;                 v1.35.1+k3s1`;
+  if(/get\s+(po|pod|pods)/.test(a||''))return `<span class="m">NAME                                READY   STATUS    RESTARTS   AGE</span>
+`+[['kubernetes-expertise','1/1','Running','0','4y'],['gitops-argocd','1/1','Running','0','3y'],['wso2-api-manager','1/1','Running','0','4y'],['elk-observability','3/3','Running','0','3y'],['terraform-iac','1/1','Running','0','1y'],['cis-hardening','1/1','Running','0','1y'],['coffee-dependency','1/1','Running','42','4y'],['manual-deployments','0/1','<span class="r">Evicted</span>','0','—']].map(r=>`${r[0].padEnd(36)}${r[1].padEnd(8)}${r[2].includes('span')?r[2]+'   ':`<span class="g">${r[2]}</span>   `}${r[3].padEnd(11)}${r[4]}`).join('\n');
+  return `<span class="m">Try: ${link('kubectl get pods')}  ${link('kubectl get nodes')}</span>`},
+ history:()=>hist.map((h,i)=>`  ${String(i+1).padStart(3)}  ${esc(h)}`).join('\n')||'<span class="m">(empty)</span>',
+ date:()=>new Date().toString(),
+ echo:a=>esc(a||''),
+ sudo:()=>`<span class="r">mohamed is not in the sudoers file. This incident will be reported.</span> <span class="m">😉 try ${link('contact')} instead.</span>`,
+ exit:()=>`<span class="m">There's no escape from a good platform. Try ${link('contact')}.</span>`,
+ banner:()=>banner()
+};
+const alias={'?':'help',stack:'skills',exp:'experience',work:'experience',cv:'experience',certifications:'certs',email:'contact',k:'kubectl',fetch:'neofetch',ll:'ls','ls -la':'ls'};
+
+function banner(){return `<div class="ascii">
+ ███████╗██╗  ██╗██╗  ██╗██╗██████╗ ██╗
+ ██╔════╝██║ ██╔╝██║  ██║██║██╔══██╗██║
+ ███████╗█████╔╝ ███████║██║██████╔╝██║
+ ╚════██║██╔═██╗ ██╔══██║██║██╔══██╗██║
+ ███████║██║  ██╗██║  ██║██║██║  ██║██║
+ ╚══════╝╚═╝  ╚═╝╚═╝  ╚═╝╚═╝╚═╝  ╚═╝╚═╝</div>
+<span class="g">${me.name}</span> — ${me.role} · <span class="y">CNCF Kubestronaut</span>
+<span class="m">Welcome to my portfolio shell. Type</span> ${link('help')} <span class="m">to start, or try</span> ${link('neofetch')} ${link('about')} ${link('kubectl get pods')}`}
+
+// ================= ENGINE =================
+const hist=[];let hi=0;
+function run(raw){
+  const line=raw.trim();
+  print(`<span class="row">${ps()}<span>&nbsp;${esc(raw)}</span></span>`);
+  if(!line){return}
+  hist.push(line);hi=hist.length;
+  if(line==='clear'||line==='cls'){out.innerHTML='';return}
+  let [c,...rest]=line.split(/\s+/);let a=rest.join(' ');
+  if(alias[line]){c=alias[line];a=''}else if(alias[c])c=alias[c];
+  c=c.toLowerCase();
+  const f=C[c];
+  print(f?f(a):`<span class="r">bash: ${esc(c)}: command not found</span>. Type ${link('help')} for the list.`);
+  setPs();
+  const cp=$('cp');if(cp&&!cp.dataset.b){cp.dataset.b=1;cp.onclick=async()=>{try{await navigator.clipboard.writeText(me.mail);cp.textContent='[copied]'}catch(e){cp.textContent='[select & copy]'}}}
+  term.scrollTop=term.scrollHeight;
+}
+const names=[...Object.keys(C),'clear','kubectl get pods','kubectl get nodes',...Object.keys(files).map(f=>'cat '+f),...projects.map(p=>'projects '+p[0])];
+cmd.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){run(cmd.value);cmd.value=''}
+  else if(e.key==='ArrowUp'){e.preventDefault();if(hi>0){hi--;cmd.value=hist[hi]}}
+  else if(e.key==='ArrowDown'){e.preventDefault();if(hi<hist.length-1){hi++;cmd.value=hist[hi]}else{hi=hist.length;cmd.value=''}}
+  else if(e.key==='Tab'){e.preventDefault();const v=cmd.value;if(!v)return;const m=names.filter(n=>n.startsWith(v));
+    if(m.length===1)cmd.value=m[0]+' ';else if(m.length>1){print(`<span class="row">${ps()}<span>&nbsp;${esc(v)}</span></span>`);print(m.map(x=>`<span class="m">${esc(x)}</span>`).join('   '))}}
+  else if(e.key==='l'&&e.ctrlKey){e.preventDefault();out.innerHTML=''}
+});
+term.addEventListener('click',e=>{
+  const b=e.target.closest('.cmdlink[data-c]');
+  if(b){run(b.dataset.c);cmd.focus({preventScroll:true});return}
+  if(!window.getSelection().toString()&&!e.target.closest('a,button'))cmd.focus({preventScroll:true});
+});
+$('chips').innerHTML=['help','about','skills','experience','projects','certs','kubectl get pods','neofetch','contact','clear'].map(c=>`<button type="button" data-c="${c}">${c}</button>`).join('');
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){run(b.dataset.c);cmd.focus({preventScroll:true})}});
+
+// ---- boot sequence ----
+setPs();
+const boot=['<span class="m">[  0.000000]</span> Booting portfolio kernel…','<span class="m">[  0.214311]</span> k3s: control-plane <span class="g">Ready</span>','<span class="m">[  0.402877]</span> argocd: apps <span class="g">Synced</span> · <span class="g">Healthy</span>','<span class="m">[  0.611540]</span> mounting /home/mohamed … <span class="g">ok</span>'];
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let i=0;$('line').style.visibility='hidden';
+const step=()=>{if(i<boot.length){print(boot[i++]);setTimeout(step,reduce?0:220)}else{print(banner());print('&nbsp;');$('line').style.visibility='visible';cmd.focus({preventScroll:true})}};
+step();
+}
+</script>
+</body>
+</html>
