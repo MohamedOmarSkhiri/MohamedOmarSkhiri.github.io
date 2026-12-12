@@ -242,7 +242,7 @@ setPs();
 const boot=['<span class="m">[  0.000000]</span> Booting portfolio kernel…','<span class="m">[  0.214311]</span> k3s: control-plane <span class="g">Ready</span>','<span class="m">[  0.402877]</span> argocd: apps <span class="g">Synced</span> · <span class="g">Healthy</span>','<span class="m">[  0.611540]</span> mounting /home/mohamed … <span class="g">ok</span>'];
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let i=0;$('line').style.visibility='hidden';
-const step=()=>{if(i<boot.length){print(boot[i++]);setTimeout(step,reduce?0:220)}else{print(banner());print('&nbsp;');document.querySelectorAll('[data-nav="banner"]').forEach(b=>b.classList.add('on'));$('line').style.visibility='visible';cmd.focus({preventScroll:true})}};
+const step=()=>{if(i<boot.length){print(boot[i++]);setTimeout(step,reduce?0:220)}else{print(banner());print('&nbsp;');document.querySelectorAll('[data-nav="home"]').forEach(b=>b.classList.add('on'));$('line').style.visibility='visible';cmd.focus({preventScroll:true})}};
 step();
 }
 </script>
