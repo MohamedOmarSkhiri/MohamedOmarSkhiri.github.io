@@ -69,7 +69,7 @@ table.t{border-collapse:collapse;margin:4px 0}table.t td{padding:0 2.5ch 0 0;ver
  <div class="main">
   <nav class="side" id="side" aria-label="Portfolio sections"><h4>~/portfolio</h4></nav>
   <div class="win">
-    <div class="bar"><i></i><i></i><i></i><img class="av" src="me.jpg" alt=""><span>root@k3s-portfolio: ~ — bash</span></div>
+    <div class="bar"><i></i><i></i><i></i><img class="av" src="me.jpg" alt=""><span>root@skhiri: ~ — bash</span></div>
     <div id="term" role="log" aria-live="polite">
       <div id="out"></div>
       <div class="row" id="line"><span class="p" id="ps"></span><input id="cmd" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type a command, then press Enter"></div>
@@ -84,7 +84,7 @@ table.t{border-collapse:collapse;margin:4px 0}table.t td{padding:0 2.5ch 0 0;ver
 const $=id=>document.getElementById(id);
 const out=$('out'),cmd=$('cmd'),term=$('term');
 let cwd='~';
-const ps=()=>`<span class="p"><span class="r">root</span>@k3s<span class="m">:</span><b>${cwd}</b><span class="m">#</span></span>`;
+const ps=()=>`<span class="p"><span class="r">root</span>@skhiri<span class="m">:</span><b>${cwd}</b><span class="m">#</span></span>`;
 const setPs=()=>{$('ps').innerHTML=ps()};
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const print=html=>{const d=document.createElement('div');d.innerHTML=html;out.appendChild(d);term.scrollTop=term.scrollHeight};
@@ -139,7 +139,7 @@ Telecom operators in France and Tunisia, major banks — and I started out build
 which is why I hate manual steps.
 
 Next: ${link('experience')}  ${link('projects')}  ${link('contact')}`,
- neofetch:()=>`<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start"><img class="pic" src="me.jpg" alt="Photo of Mohamed Omar Skhiri"><div><span class="r">root</span>@<span class="g">k3s</span>
+ neofetch:()=>`<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start"><img class="pic" src="me.jpg" alt="Photo of Mohamed Omar Skhiri"><div><span class="r">root</span>@<span class="g">skhiri</span>
 <span class="m">────────────────────────</span>
 <span class="mi">OS</span>        Cloud Native / RHEL 10
 <span class="mi">Host</span>      Inetum · consultant since 2022
@@ -239,7 +239,7 @@ $('chips').addEventListener('click',e=>{const b=e.target.closest('[data-nav]');i
 
 // ---- boot sequence ----
 setPs();
-const boot=['<span class="m">[  0.000000]</span> Booting portfolio kernel…','<span class="m">[  0.214311]</span> k3s: control-plane <span class="g">Ready</span>','<span class="m">[  0.402877]</span> argocd: apps <span class="g">Synced</span> · <span class="g">Healthy</span>','<span class="m">[  0.611540]</span> mounting /root … <span class="g">ok</span>'];
+const boot=['<span class="m">[  0.000000]</span> Booting portfolio kernel…','<span class="m">[  0.214311]</span> kubernetes: control-plane <span class="g">Ready</span>','<span class="m">[  0.402877]</span> argocd: apps <span class="g">Synced</span> · <span class="g">Healthy</span>','<span class="m">[  0.611540]</span> mounting /root … <span class="g">ok</span>'];
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let i=0;$('line').style.visibility='hidden';
 const step=()=>{if(i<boot.length){print(boot[i++]);setTimeout(step,reduce?0:220)}else{print(banner());print('&nbsp;');document.querySelectorAll('[data-nav="home"]').forEach(b=>b.classList.add('on'));$('line').style.visibility='visible';cmd.focus({preventScroll:true})}};
