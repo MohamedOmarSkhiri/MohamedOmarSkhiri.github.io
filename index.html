@@ -22,6 +22,24 @@ a{color:var(--blu)}
 
 <style>
 .stage{height:100%;display:flex;flex-direction:column;padding:clamp(8px,2.5vw,32px);gap:12px;max-width:1240px;margin:0 auto}
+/* main area = sidebar menu + terminal window */
+.main{flex:1;display:flex;gap:16px;min-height:0}
+.side{width:230px;flex:none;display:flex;flex-direction:column;gap:4px;background:var(--win);border:1px solid var(--line);border-radius:14px;padding:14px 10px;overflow-y:auto}
+.side h4{margin:4px 10px 10px;font-size:12px;color:var(--mute);font-weight:600}
+.side button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:none;color:var(--ink);font:500 14px "JetBrains Mono",monospace;text-align:left;cursor:pointer}
+.side button::before{content:"›";color:var(--mute)}
+.side button:hover{background:var(--bar)}
+.side button.on{background:var(--mint);color:#0b0e0d;font-weight:700}.side button.on::before{color:#0b0e0d}
+.side small{margin-top:auto;padding:12px 10px 0;color:var(--mute);font-size:12px;line-height:1.5}
+@media(max-width:900px){.side{display:none}}
+@media(min-width:901px){.chips{display:none}}
+/* welcome card with the big photo */
+.hello{display:flex;flex-wrap:wrap;gap:clamp(16px,3vw,32px);align-items:center;margin:8px 0 4px}
+.hello img{width:clamp(150px,24vw,240px);aspect-ratio:1;object-fit:cover;border-radius:20px;border:3px solid var(--mint);box-shadow:0 0 0 8px #b8f5d014}
+.hello h1{margin:0 0 6px;font-size:clamp(26px,4vw,42px);line-height:1.1;color:var(--ink)}
+.hello .go{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.hello .go button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--mint);background:none;color:var(--mint);font:600 13px "JetBrains Mono",monospace;cursor:pointer}
+.hello .go button:hover{background:var(--mint);color:#0b0e0d}
 .win{flex:1;display:flex;flex-direction:column;background:var(--win);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 30px 80px -30px #000}
 .bar{display:flex;align-items:center;gap:8px;padding:8px 14px;background:var(--bar);border-bottom:1px solid var(--line);font-size:13px;color:var(--mute)}
 .bar i{width:12px;height:12px;border-radius:50%;flex:none}
@@ -40,6 +58,7 @@ a{color:var(--blu)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
 .chips button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--win);color:var(--ink);font:500 13px "JetBrains Mono",monospace;cursor:pointer}
 .chips button:hover{border-color:var(--mint);color:var(--mint)}
+.chips button.on{background:var(--mint);color:#0b0e0d;border-color:var(--mint)}
 .av{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--mint);box-shadow:0 0 0 4px #b8f5d022;order:9;margin-left:auto}
 @media(max-width:600px){.av{width:44px;height:44px}}
 .pic{width:clamp(120px,22vw,190px);aspect-ratio:1;border-radius:14px;object-fit:cover;border:2px solid var(--mint)}
@@ -47,6 +66,8 @@ a{color:var(--blu)}
 table.t{border-collapse:collapse;margin:4px 0}table.t td{padding:0 2.5ch 0 0;vertical-align:top}
 </style>
 <div class="stage">
+ <div class="main">
+  <nav class="side" id="side" aria-label="Portfolio sections"><h4>~/portfolio</h4></nav>
   <div class="win">
     <div class="bar"><i></i><i></i><i></i><img class="av" src="me.jpg" alt=""><span>mohamed@k3s-portfolio: ~ — bash</span></div>
     <div id="term" role="log" aria-live="polite">
@@ -54,6 +75,7 @@ table.t{border-collapse:collapse;margin:4px 0}table.t td{padding:0 2.5ch 0 0;ver
       <div class="row" id="line"><span class="p" id="ps"></span><input id="cmd" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type a command, then press Enter"></div>
     </div>
   </div>
+ </div>
   <div class="chips" id="chips" aria-label="Quick commands"></div>
 </div>
 
@@ -165,17 +187,13 @@ worker-2        <span class="g">Ready</span>    &lt;none&gt;                 v1.
  exit:()=>`<span class="m">There's no escape from a good platform. Try ${link('contact')}.</span>`,
  banner:()=>banner()
 };
-const alias={'?':'help',stack:'skills',exp:'experience',work:'experience',cv:'experience',certifications:'certs',email:'contact',k:'kubectl',fetch:'neofetch',ll:'ls','ls -la':'ls'};
+const alias={home:'banner','~':'banner','?':'help',stack:'skills',exp:'experience',work:'experience',cv:'experience',certifications:'certs',email:'contact',k:'kubectl',fetch:'neofetch',ll:'ls','ls -la':'ls'};
 
-function banner(){return `<div class="ascii">
- ███████╗██╗  ██╗██╗  ██╗██╗██████╗ ██╗
- ██╔════╝██║ ██╔╝██║  ██║██║██╔══██╗██║
- ███████╗█████╔╝ ███████║██║██████╔╝██║
- ╚════██║██╔═██╗ ██╔══██║██║██╔══██╗██║
- ███████║██║  ██╗██║  ██║██║██║  ██║██║
- ╚══════╝╚═╝  ╚═╝╚═╝  ╚═╝╚═╝╚═╝  ╚═╝╚═╝</div>
-<span class="g">${me.name}</span> — ${me.role} · <span class="y">CNCF Kubestronaut</span>
-<span class="m">Welcome to my portfolio shell. Type</span> ${link('help')} <span class="m">to start, or try</span> ${link('neofetch')} ${link('about')} ${link('kubectl get pods')}`}
+function banner(){return `<div class="hello"><img src="me.jpg" alt="Photo of ${me.name}"><div>
+<h1>${me.name}</h1><span class="g">${me.role}</span> · <span class="y">CNCF Kubestronaut</span>
+<span class="m">${me.loc} · Kubernetes, GitOps, API management and observability.</span>
+<div class="go">${['about','experience','projects','skills','certs','contact'].map(c=>`<button type="button" data-go="${c}">${c}</button>`).join('')}</div></div></div>
+<span class="m">Pick a section on the menu, or type a command (try</span> ${link('help')}<span class="m">).</span>`}
 
 // ================= ENGINE =================
 const hist=[];let hi=0;
@@ -204,19 +222,27 @@ cmd.addEventListener('keydown',e=>{
   else if(e.key==='l'&&e.ctrlKey){e.preventDefault();out.innerHTML=''}
 });
 term.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
   const b=e.target.closest('.cmdlink[data-c]');
   if(b){run(b.dataset.c);cmd.focus({preventScroll:true});return}
   if(!window.getSelection().toString()&&!e.target.closest('a,button'))cmd.focus({preventScroll:true});
 });
-$('chips').innerHTML=['help','about','skills','experience','projects','certs','kubectl get pods','neofetch','contact','clear'].map(c=>`<button type="button" data-c="${c}">${c}</button>`).join('');
-$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){run(b.dataset.c);cmd.focus({preventScroll:true})}});
+const NAV=[['home','home'],['about','about'],['experience','experience'],['projects','projects'],['skills','skills'],['certs','certs'],['contact','contact'],['kubectl get pods','kubectl get pods'],['neofetch','neofetch'],['help','help']];
+// go(): open a section like a page — clear the screen, run the command, mark it active
+function go(c){out.innerHTML='';run(c);
+  document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===c));
+  term.scrollTop=0;cmd.focus({preventScroll:true})}
+$('side').insertAdjacentHTML('beforeend',NAV.map(n=>`<button type="button" data-nav="${n[1]}">${n[0]}</button>`).join('')+'<small>Tip: ↑/↓ history · Tab completes · Ctrl+L clears</small>');
+$('side').addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(b)go(b.dataset.nav)});
+$('chips').innerHTML=NAV.map(n=>`<button type="button" data-nav="${n[1]}">${n[0]}</button>`).join('');
+$('chips').addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(b)go(b.dataset.nav)});
 
 // ---- boot sequence ----
 setPs();
 const boot=['<span class="m">[  0.000000]</span> Booting portfolio kernel…','<span class="m">[  0.214311]</span> k3s: control-plane <span class="g">Ready</span>','<span class="m">[  0.402877]</span> argocd: apps <span class="g">Synced</span> · <span class="g">Healthy</span>','<span class="m">[  0.611540]</span> mounting /home/mohamed … <span class="g">ok</span>'];
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let i=0;$('line').style.visibility='hidden';
-const step=()=>{if(i<boot.length){print(boot[i++]);setTimeout(step,reduce?0:220)}else{print(banner());print('&nbsp;');$('line').style.visibility='visible';cmd.focus({preventScroll:true})}};
+const step=()=>{if(i<boot.length){print(boot[i++]);setTimeout(step,reduce?0:220)}else{print(banner());print('&nbsp;');document.querySelectorAll('[data-nav="banner"]').forEach(b=>b.classList.add('on'));$('line').style.visibility='visible';cmd.focus({preventScroll:true})}};
 step();
 }
 </script>
